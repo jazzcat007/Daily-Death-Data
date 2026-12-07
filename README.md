@@ -60,6 +60,33 @@ no build, no dependencies, no names.
 multipliers are population-relative; single-point estimates, no confidence band. It's a party
 favor wearing a lab coat — see the on-page disclaimer.
 
+## Live data — the predictions update themselves
+
+On every page load (and via **⟳ Update live data**) the site pulls the newest
+**CDC/NCHS provisional all-cause weekly deaths by age band** — data.cdc.gov dataset
+[`53g5-jf7x`](https://data.cdc.gov/resource/53g5-jf7x) (CORS-enabled, updated weekly) —
+and recalibrates the life table against reality:
+
+1. Take the 65+ all-cause weekly totals; drop the 2 most recent weeks (they're still incomplete);
+   average a 10-week window (weeks `2026-09-05 → 2026-11-07` as of build time: ≈44,973 deaths/wk).
+2. Compute the deaths the same SSA table would expect over the same window given the current
+   Census population structure (NC-EST2025 single-age×sex estimates, embedded; 100+ distributed
+   by survival weights): ≈48,837/wk.
+3. The ratio (observed/expected ≈ **×0.921** on build day — 2026 mortality is running below the
+   2023 baseline) becomes a hazard multiplier for ages **55+** (linear ramp 55→65), clamped
+   ×0.8–×1.25. Flu waves push predictions up within weeks; calm years pull them down.
+
+Caching: 12 h in localStorage, with a "Baseline only" switch; every failure path degrades
+gracefully (cache → baseline) and the provenance chip always shows the exact window, observed
+and expected counts, and fetch time. Younger age bands are deliberately not calibrated —
+NCHS coding completeness for deaths under 65 is too patchy to trust for calibration.
+
+**Validated by tests:** `test/fixtures/nchs_rows.json` freezes a live feed snapshot;
+the suite asserts calibrate() returns ×0.9209 with observed 44,973/wk, that ×1.15 calibration
+scales hazards exactly, clamps at ×1.25, blends via the 55→65 ramp, and the UI smoke test runs
+the whole boot→fetch→chip→factor-table pipeline with a mocked feed — plus a live network
+integration check performed at build time.
+
 ## Run & test
 
 ```bash

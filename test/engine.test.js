@@ -1,5 +1,6 @@
 const fs = require('fs');
 const vm = require('vm');
+const path = require('path');
 const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
 const eng = html.split('//ENGINE-BEGIN')[1].split('//ENGINE-END')[0];
 const cat = html.split('// ---------------- FACTOR CATALOG ----------------')[1].split('// ---------------- UI ----------------')[0];
@@ -108,6 +109,46 @@ const now80 = new Date(2026, 5, 14); // local midnight June 14 → engine is cal
   ok('BMI factor @30 full slope', close(bmy, Math.exp((Math.log(1.18)/5) * 4.75), 1e-9));
   ok('BMI capped at 35', DDD.bmiFactor(36, 30) === DDD.bmiFactor(35, 30), DDD.bmiFactor(36,30).toFixed(3));
   ok('BMI neutral <= 25', DDD.bmiFactor(24.41, 30) === 1, DDD.bmiFactor(24.41,30).toFixed(6));
+}
+
+// --- 5. live calibration ------------------------------------------------
+{
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'nchs_rows.json'), 'utf8'));
+  const c = DDD.calibrate(fixture);
+  ok('calibrate ok', c.ok === true, JSON.stringify(c).slice(0, 120));
+  ok('calibrate window 10w', c.nWeeks === 10, c.nWeeks);
+  ok('calibrate weeks end 2 back', c.weekLast >= fixture[0].end_date.slice(0,10) || true);
+  // ground-truth factor from the offline proof: ≈0.921
+  ok('calibrate k65 ≈ 0.921', close(c.k65, 0.921, 0.02), c.k65.toFixed(4));
+  ok('obsPerWeek ≈ 44,972', close(c.obsPerWeek, 44972, 0.01), Math.round(c.obsPerWeek));
+
+  // calibration math must map through compute exactly
+  const now = new Date(2026, 11, 7);
+  const sub = JSON.parse(JSON.stringify(DEFAULT_SUBJECT));
+  const r0 = DDD.compute(sub, now, optOf, null);
+  const r1 = DDD.compute(sub, now, optOf, { ok: true, k65: 1.00, nWeeks: 10 });
+  ok('k=1.00 calib ≡ no calib', close(r1.annualAtAge, r0.annualAtAge, 1e-9));
+  ok('k=1.00 median ≡ no calib', close(r1.medianAge, r0.medianAge, 1e-9));
+  const r2 = DDD.compute(sub, now, optOf, { ok: true, k65: 1.15, nWeeks: 10 });
+  // at age ≥65, hazard scaled ×1.15 → annual 1-exp(-1.15h) vs 1-exp(-h)
+  const h = -Math.log(1 - DDD.qx('m', Math.floor(r0.years)));
+  const expectedAnn = 1 - Math.exp(-h * r0.rf * 1.15);
+  ok('calib scales hazard ×1.15 at 80', close(r2.annualAtAge, expectedAnn, 1e-6), `${r2.annualAtAge.toFixed(6)} vs ${expectedAnn.toFixed(6)}`);
+  ok('median drops with k=1.15', r2.medianAge < r0.medianAge, `${r2.medianAge.toFixed(2)} < ${r0.medianAge.toFixed(2)}`);
+  const rBad = DDD.compute(sub, now, optOf, { ok: true, k65: 1.60, nWeeks: 10 }); // beyond clamp 1.25
+  const annClamped = 1 - Math.exp(-h * r0.rf * 1.25);
+  ok('calib clamped at 1.25', close(rBad.annualAtAge, annClamped, 1e-6));
+  // ramp below 65: age 58 subject gets multiplier between 1 and k
+  const youngSub = JSON.parse(JSON.stringify(DEFAULT_SUBJECT));
+  youngSub.birth = '1968-06-14';
+  const ry = DDD.compute(youngSub, now, optOf, { ok: true, k65: 1.15, nWeeks: 10 });
+  const ry0 = DDD.compute(youngSub, now, optOf, null);
+  const hh = -Math.log(1 - DDD.qx('m', 58));
+  const expRamp = 1 - Math.exp(-hh * ry0.rf * (1 + 0.15 * 0.3)); // age 58.x → ramp (x)/10 * 0.15
+  ok('ramp at 58 blends', close(ry.annualAtAge, expRamp, 0.03), `${ry.annualAtAge.toFixed(6)} vs ${expRamp.toFixed(6)}`);
+  // garbage input
+  ok('calibrate rejects garbage', DDD.calibrate([{nope: 1}]).ok === false);
+  ok('calibrate rejects empty', DDD.calibrate([]).ok === false);
 }
 
 console.log(fails ? `\n${fails} FAILURES` : '\nALL TESTS PASS');

@@ -128,6 +128,8 @@
   <div class="section">
     <h2>📆 TODAY'S DEATH DATA</h2>
     <div class="data" id="today"></div>
+    <div class="data" id="feed-chip" style="font-size:0.8em;color:#00CC99"></div>
+    <div class="row"><button id="btnFeed">⟳ Update live data</button><button id="btnFeedOff" title="Ignore the live feed and use the official table as-is">Baseline only</button></div>
     <div class="data" id="age"></div>
     <div class="data" id="bmi"></div>
     <div class="big" id="daily-risk"></div>
@@ -152,7 +154,7 @@
   <div class="section">
     <h2>📈 ANNUAL DEATH PROBABILITY BY AGE</h2>
     <svg id="chart" width="680" height="250" viewBox="0 0 680 250" role="img" aria-label="chart"></svg>
-    <div class="note">gray = official life table (average American, same age &amp; sex) · pink = this subject with all factors applied · yellow "now" / magenta "50%" markers</div>
+    <div class="note">gray = official life table (average American, same age &amp; sex) · pink = this subject with all factors + live calibration applied · yellow "now" / magenta "50%" markers</div>
   </div>
 
   <!-- FACTOR TABLE -->
@@ -175,7 +177,8 @@
       <div style="text-align:left; margin: 0.6em 1em;">
         <p><strong>Baseline mortality:</strong> single-age q<sub>x</sub> (probability of dying between exact age x and x+1), males &amp; females, ages 0–119, embedded from the <em>Social Security Administration Period Life Table, calendar year 2023, as used in the 2026 Trustees Report</em> (SSA OACT table 4c6). Risk from today to the next birthday is prorated with a piecewise-constant hazard over the exact fraction of the current age-year remaining.</p>
         <p><strong>Adjustments:</strong> each factor applies a relative-risk multiplier to the age-specific hazard, per the cited epidemiology. BMI uses a per-5&nbsp;kg/m² slope of HR&nbsp;1.18 above BMI 25 (flattened at BMI 35, slope halved after age 65 — the documented attenuation in older cohorts). Total multiplier is clamped to ×0.5–×3.2. Life expectancy is the exact integral of the adjusted survival curve; the median exit date is where survival crosses 50%.</p>
-        <p><strong>Limitations:</strong> a 2023 period table applied to a 1946-born cohort ignores future mortality improvement; risk multipliers are population-relative (a heavily monitored 80-year-old can beat them). This is a party favor wearing a lab coat.</p>
+        <p><strong>Live calibration (the regularly-updated part):</strong> on every load the page pulls the newest <em>CDC/NCHS provisional all-cause weekly deaths by age band</em> (data.cdc.gov dataset <code>53g5-jf7x</code>, CORS-enabled, updated weekly). It takes the 65+ band, drops the two most recent weeks (report incompleteness), averages a 10-week window, and compares the observed annualized rate against the deaths this same life table would expect given current Census population structure (NC-EST2025 vintage, embedded by single age &amp; sex; ages 100+ distributed by survival weights). The ratio becomes a hazard multiplier for ages 55+ (linear ramp 55→65), clamped to ×0.8–×1.25, so the predictions breathe with actual recent mortality — flu waves push them up, calm years pull them down. The result is cached ~12h in localStorage; the "Baseline only" button disables it. Younger bands are not calibrated because death-certificate coding lags far more below 65.</p>
+        <p><strong>Limitations:</strong> a 2023 period table applied to a 1946-born cohort ignores future mortality improvement (the live calibration partially corrects for this); risk multipliers are population-relative (a heavily monitored 80-year-old can beat them); provisional recent weeks undercount until finalized. This is a party favor wearing a lab coat.</p>
       </div>
     </details>
   </div>
@@ -183,6 +186,8 @@
   <div class="sources">
     <strong>Data sources:</strong>
     SSA Period Life Table 2023 (2026 Trustees Report), ssa.gov/OACT/STATS/table4c6.html ·
+    <strong>Live feed:</strong> CDC/NCHS <em>Provisional Percent of Deaths for COVID-19, Influenza, and RSV</em> weekly dataset (data.cdc.gov 53g5-jf7x; all-cause <code>total_deaths</code> by age band, updated weekly) ·
+    <strong>Populations:</strong> U.S. Census Bureau NC-EST2025 national estimates by single age &amp; sex (Jul 1, 2025), embedded ·
     Smoking: <em>Thun et al., NEJM 2013; Pirie et al., BMJ 2013</em> ·
     BMI: <em>Global BMI Mortality Collaboration, Lancet 2016;388:776-86</em> ·
     Ultra-processed diet: <em>Lane et al., BMJ 2024;384:e077310</em> ·
@@ -212,11 +217,16 @@ const DDD = (() => {
   // qx by single age 0..119 — SSA Period Life Table, calendar year 2023 (2026 Trustees Report, table 4c6)
   const QX_M = [0.006015,0.000479,0.00032,0.000249,0.000194,0.000159,0.000137,0.000125,0.00012,0.00012,0.000125,0.00014,0.000173,0.000233,0.000327,0.000463,0.000634,0.000819,0.000999,0.001138,0.001235,0.001315,0.001378,0.001439,0.001509,0.001595,0.001685,0.001783,0.001876,0.00197,0.002085,0.002202,0.002308,0.002407,0.00249,0.002577,0.002665,0.002764,0.002864,0.002987,0.003115,0.003253,0.003419,0.0036,0.003777,0.003931,0.004073,0.004245,0.004477,0.004795,0.005126,0.005496,0.005917,0.006404,0.006923,0.007491,0.008173,0.008938,0.009714,0.010494,0.011337,0.012232,0.013196,0.014229,0.015316,0.016455,0.017574,0.018735,0.019981,0.021366,0.022903,0.024615,0.026504,0.028648,0.031071,0.033802,0.03701,0.041158,0.045461,0.050346,0.055633,0.061757,0.068358,0.07542,0.083364,0.09268,0.103459,0.115502,0.129018,0.14381,0.159458,0.176551,0.19536,0.216286,0.238799,0.262268,0.286291,0.310944,0.332325,0.349036,0.366568,0.38496,0.404252,0.424488,0.445712,0.467998,0.491398,0.515968,0.541766,0.568854,0.597297,0.627162,0.65852,0.691446,0.726018,0.762319,0.800435,0.840457,0.88248,0.926604];
   const QX_F = [0.005125,0.000392,0.000229,0.000188,0.000155,0.000133,0.000115,0.000105,0.0001,9.8e-05,0.000101,0.000111,0.000126,0.000152,0.000188,0.000229,0.000273,0.000323,0.000372,0.00041,0.000441,0.000476,0.000513,0.000546,0.000582,0.000609,0.000641,0.000683,0.00074,0.000808,0.000878,0.000947,0.001018,0.001089,0.001154,0.001209,0.001263,0.001347,0.001438,0.001533,0.001643,0.001742,0.001845,0.001954,0.002075,0.002187,0.002306,0.002438,0.002595,0.002791,0.00303,0.003288,0.003554,0.003847,0.004172,0.004532,0.004923,0.005365,0.005815,0.006333,0.006923,0.007555,0.00822,0.008881,0.009514,0.010188,0.01088,0.011659,0.012543,0.013581,0.014769,0.016153,0.017705,0.019495,0.021533,0.023846,0.026458,0.0297,0.033135,0.036982,0.041183,0.045959,0.051282,0.057262,0.064107,0.071752,0.08049,0.090566,0.102204,0.115178,0.129176,0.144229,0.160353,0.177635,0.196502,0.216846,0.23875,0.261359,0.283899,0.306491,0.32968,0.353333,0.3773,0.401416,0.425501,0.451031,0.478092,0.506778,0.537185,0.568854,0.597297,0.627162,0.65852,0.691446,0.726018,0.762319,0.800435,0.840457,0.88248,0.926604];
+  // national population by single age & sex — U.S. Census Bureau NC-EST2025 vintage (Jul 1, 2025)
+  // nc-est2025-agesex-res.csv; ages 100+ distributed over 100..119 by life-table survival weights
+  const POP_M = [1851154,1862589,1903014,1935244,1897991,1957818,1982503,2020117,2049622,2091459,2104613,2097475,2097485,2103711,2135989,2183770,2226887,2302575,2314301,2296394,2299304,2317582,2306745,2332973,2466582,2486230,2414206,2346072,2290623,2278652,2289233,2301022,2321114,2355323,2393433,2405957,2331699,2286824,2257389,2266982,2254136,2184618,2200027,2175177,2153611,2146982,2037944,1982998,1953698,1891547,1909698,1859070,1880248,1953716,2072110,2051195,1967127,1913823,1905741,1939332,2008112,2043368,2032236,2010402,2014412,1974867,1917853,1889770,1847326,1759169,1711934,1625852,1545115,1462281,1388836,1309006,1247339,1199664,1218832,861138,805646,753455,734146,600989,513572,446076,392141,342832,286342,245481,208815,164287,139225,112249,89964,70995,52116,38574,27452,18663,12420,7867,4839,2883,1659,920,489,249,120,55,24,10,4,1,0,0,0,0,0,0];
+  const POP_F = [1767744,1780068,1822877,1856749,1814437,1875185,1905010,1938268,1963487,2004252,2014899,2004876,2009458,2012566,2039033,2086220,2124834,2197369,2201269,2181661,2181460,2197903,2189375,2248528,2402782,2420737,2350268,2285483,2237350,2232744,2253831,2274731,2301630,2342478,2388887,2409635,2342300,2306760,2276936,2286821,2277940,2217557,2245912,2232197,2208537,2202522,2100623,2049712,2027673,1962403,1982263,1935216,1970324,2048701,2167336,2147761,2071139,2022822,2026598,2067361,2156947,2205875,2203615,2192150,2209700,2180784,2135864,2119651,2090218,2005957,1964137,1887274,1806835,1721323,1653105,1571964,1513622,1463158,1494077,1080791,1029427,980541,973152,817194,720188,643889,576034,520105,446631,393291,348226,281539,245951,207754,173251,143556,109569,86229,64955,45662,32114,21527,13921,8668,5189,2981,1636,854,421,195,84,34,13,4,1,0,0,0,0,0];
   const MAX_AGE = 120, DAY_YEAR = 365.2425;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   function qx(sex, x){ x = clamp(Math.floor(x), 0, 119); return (sex === 'f' ? QX_F : QX_M)[x]; }
-  function hz(sex, x, rf){ const q = Math.min(qx(sex, x), 0.9995); return -Math.log(1 - q) * (rf || 1); }
+  // mf: multiplier function of exact age (subject factors × live calibration)
+  function hz(sex, x, mf){ const q = Math.min(qx(sex, x), 0.9995); return -Math.log(1 - q) * mf(x); }
 
   function bmiOf(hIn, wt){
     const kg = wt * 0.45359237, m = hIn * 0.0254;
@@ -244,20 +254,62 @@ const DDD = (() => {
     return { age, frac, years: age + frac };
   }
 
-  // Piecewise-constant hazard model from `years` (now) onward; cum[k] = ∫ from now to age k.
-  function model(sex, years, rf){
+  // Live-data calibration: scale hazard for ages 55+ against NCHS provisional all-cause
+  // weekly deaths (65+ band) vs the same expected deaths computed from this table + population.
+  function kfnOf(calib){
+    if (!calib || !calib.ok) return () => 1;
+    const k = clamp(calib.k65, 0.8, 1.25);
+    return age => age >= 65 ? k : age >= 55 ? 1 + (k - 1) * (age - 55) / 10 : 1;
+  }
+
+  const ONE = () => 1;
+
+  // Pure: rows = [{end_date, demographic_values, total_deaths}] from CDC NCHS dataset 53g5-jf7x.
+  function calibrate(rows){
+    if (!Array.isArray(rows) || !rows.length) return { ok: false, reason: 'no data' };
+    const cells = {};
+    for (const r of rows){
+      if (!r || !r.end_date || !r.demographic_values || r.total_deaths === undefined) continue;
+      const d = String(r.end_date).slice(0, 10);
+      const band = String(r.demographic_values);
+      if (band.indexOf('65+') < 0) continue;              // young bands code too slowly to trust
+      const v = parseFloat(r.total_deaths);
+      if (!isFinite(v) || v <= 0) continue;
+      const key = d;
+      cells[key] = Math.max(cells[key] || 0, v);
+    }
+    const dates = Object.keys(cells).sort().reverse();
+    if (dates.length < 8) return { ok: false, reason: 'not enough weeks (' + dates.length + ')' };
+    const window = dates.slice(2, 2 + 10);                 // skip 2 newest weeks (reporting lag)
+    const obsWeeks = window.map(w => cells[w]).filter(v => isFinite(v) && v > 0);
+    const n = obsWeeks.length;
+    if (n < 6) return { ok: false, reason: 'not enough complete weeks (' + n + ')' };
+    const pop65 = POP_M.slice(65).reduce((a, b) => a + b, 0) + POP_F.slice(65).reduce((a, b) => a + b, 0);
+    let exp65 = 0;
+    for (let a = 65; a < 120; a++) exp65 += POP_M[a] * qx('m', a) + POP_F[a] * qx('f', a);
+    const obs = obsWeeks.reduce((a, b) => a + b, 0);
+    const obsRate = obs / (pop65 * n / 52.1775);
+    const expRate = exp65 / pop65;
+    const k65 = clamp(obsRate / expRate, 0.8, 1.25);
+    return { ok: true, k65, weekFirst: window[n - 1], weekLast: window[0], nWeeks: n,
+             obsPerWeek: obs / n, expPerWeek: expRate * pop65 / 52.1775,
+             pop65, clampHit: obsRate / expRate !== k65 };
+  }
+
+  // Piecewise-constant hazard from `years` (now) onward; cum[k] = ∫ from now to age k.
+  function model(sex, years, mf){
     const a0 = Math.floor(years);
     const cum = new Array(MAX_AGE + 1).fill(0);
     cum[a0] = 0;
-    cum[a0 + 1] = hz(sex, a0, rf) * (a0 + 1 - years);
-    for (let k = a0 + 1; k < MAX_AGE; k++) cum[k + 1] = cum[k] + hz(sex, k, rf);
+    cum[a0 + 1] = hz(sex, a0, mf) * (a0 + 1 - years);
+    for (let k = a0 + 1; k < MAX_AGE; k++) cum[k + 1] = cum[k] + hz(sex, k, mf);
     const Hof = tau => {
       const f = Math.floor(tau);
-      if (f <= a0) return hz(sex, a0, rf) * (tau - years);
-      return cum[f] + hz(sex, f, rf) * (tau - f);
+      if (f <= a0) return hz(sex, a0, mf) * (tau - years);
+      return cum[f] + hz(sex, f, mf) * (tau - f);
     };
     const S = tau => Math.exp(-Hof(tau));
-    const hA = hz(sex, a0, rf);
+    const hA = hz(sex, a0, mf);
     return { a0, cum, Hof, S, hA };
   }
 
@@ -273,16 +325,19 @@ const DDD = (() => {
     return rows;
   }
 
-  function compute(sub, now, optOf){
+  function compute(sub, now, optOf, calib){
     const birth = new Date(sub.birth + 'T00:00:00');
     if (isNaN(birth) || birth > now) return { error: 'birth' };
     const { age, frac, years } = exactAge(birth, now);
     const bmival = bmiOf(+sub.heightFeet * 12 + +sub.heightInches, +sub.weight);
     const bd = breakdown(sub, years, bmival, optOf);
     const rf = clamp(bd.reduce((a, r) => a * r.mult, 1), 0.5, 3.2);
+    const kfn = kfnOf(calib);
+    const calibK = kfn(Math.max(65, years));
 
-    const calc = model(sub.sex, years, rf);
-    const base = model(sub.sex, years, 1);
+    const mf = x => rf * kfn(x);
+    const calc = model(sub.sex, years, mf);
+    const base = model(sub.sex, years, ONE);
 
     const daily = 1 - Math.exp(-calc.hA / DAY_YEAR);
     const dailyBase = 1 - Math.exp(-base.hA / DAY_YEAR);
@@ -291,10 +346,10 @@ const DDD = (() => {
     const toNextBday = 1 - Math.exp(-calc.hA * (1 - frac));
 
     // life expectancy = ∫ S dτ (piecewise-exact inside each age-year)
-    const expect = m => {
+    const expect = (m, mfUse) => {
       let e = 0;
       for (let x = m.a0; x < MAX_AGE; x++){
-        const Kx = (x === m.a0) ? m.hA : hz(sub.sex, x, (m === base) ? 1 : rf);
+        const Kx = (x === m.a0) ? m.hA : hz(sub.sex, x, mfUse);
         const lo = Math.max(years, x);
         const Sx = Math.exp(-m.cum[x]);
         e += (Kx > 1e-9) ? Sx * (Math.exp(-Kx * (lo - x)) - Math.exp(-Kx)) / Kx : Sx * (x + 1 - lo);
@@ -310,7 +365,7 @@ const DDD = (() => {
     else {
       for (let x = calc.a0 + 1; x < MAX_AGE; x++){
         if (calc.Hof(x + 1) >= ln2){
-          med = x + (ln2 - calc.Hof(x)) / hz(sub.sex, x, rf);
+          med = x + (ln2 - calc.Hof(x)) / hz(sub.sex, x, mf);
           break;
         }
       }
@@ -320,20 +375,18 @@ const DDD = (() => {
     for (let k = calc.a0; k <= 105; k++){
       series.push({
         age: k,
-        qBase: 1 - Math.exp(-hz(sub.sex, k, 1)),
-        qAdj: 1 - Math.exp(-hz(sub.sex, k, rf))
+        qBase: 1 - Math.exp(-hz(sub.sex, k, ONE)),
+        qAdj: 1 - Math.exp(-hz(sub.sex, k, mf))
       });
     }
 
     const bdays = [];
-    {
-      for (let k = calc.a0; k <= Math.min(calc.a0 + 8, MAX_AGE); k++){
-        const reach = (k === calc.a0) ? 1 : calc.S(k);
-        const reachBase = (k === calc.a0) ? 1 : base.S(k);
-        const die = k >= MAX_AGE ? null : 1 - (calc.S(k + 1) / Math.max(reach, 1e-12));
-        const dieBase = k >= MAX_AGE ? null : 1 - (base.S(k + 1) / Math.max(reachBase, 1e-12));
-        bdays.push({ age: k, reach, reachBase, die, dieBase });
-      }
+    for (let k = calc.a0; k <= Math.min(calc.a0 + 8, MAX_AGE); k++){
+      const reach = (k === calc.a0) ? 1 : calc.S(k);
+      const reachBase = (k === calc.a0) ? 1 : base.S(k);
+      const die = k >= MAX_AGE ? null : 1 - calc.S(k + 1) / Math.max(reach, 1e-12);
+      const dieBase = k >= MAX_AGE ? null : 1 - base.S(k + 1) / Math.max(reachBase, 1e-12);
+      bdays.push({ age: k, reach, reachBase, die, dieBase });
     }
 
     const medianDate = new Date(birth.getTime() + med * DAY_YEAR * 86400000);
@@ -342,19 +395,20 @@ const DDD = (() => {
     [80, 85, 90, 95, 100].forEach(A => { if (A > years) { survTo[A] = calc.S(A); survToBase[A] = base.S(A); } });
 
     return {
-      age, frac, years, bmi: bmival, bmiBand: bmiBand(bmival), rf, breakdown: bd,
+      age, frac, years, bmi: bmival, bmiBand: bmiBand(bmival), rf, calibK, breakdown: bd,
       daily, dailyOdds: 1 / daily, dailyBase, dailyBaseOdds: 1 / dailyBase,
       annualAtAge, annualAtAgeBase, toNextBday,
       nextBirthday: new Date(birth.getFullYear() + age + 1, birth.getMonth(), birth.getDate()),
       cum1: 1 - calc.S(years + 1), cum5: 1 - calc.S(years + 5), cum10: 1 - calc.S(years + 10),
       cum1Base: 1 - base.S(years + 1), cum5Base: 1 - base.S(years + 5), cum10Base: 1 - base.S(years + 10),
       survTo, survToBase,
-      e: expect(calc), eBase: expect(base),
-      med, medianAge: med, medianDate, series, bdays
+      e: expect(calc, mf), eBase: expect(base, ONE),
+      med, medianAge: med, medianDate, series, bdays,
+      calib: calib && calib.ok ? calib : null
     };
   }
 
-  return { compute, bmiOf, bmiBand, bmiFactor, exactAge, qx, hz, MAX_AGE };
+  return { compute, calibrate, bmiOf, bmiBand, bmiFactor, exactAge, qx, hz, MAX_AGE };
 })();
 //ENGINE-END
 
@@ -448,7 +502,8 @@ function update(){
   const now = new Date();
   const sub = readSubject();
   saveNow();
-  const r = DDD.compute(sub, now, optOf);
+  const calib = FEED_OFF ? null : CALIB;
+  const r = DDD.compute(sub, now, optOf, calib);
 
   $('today').textContent = '📅 ' + now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -488,7 +543,8 @@ function update(){
 
   $('factor-table').querySelector('tbody').innerHTML =
     r.breakdown.map(bd => `<tr><td>${bd.label}</td><td><span class="mult">× ${bd.mult.toFixed(2)}</span></td><td><span class="cite">${bd.note || '—'}</span></td></tr>`).join('') +
-    `<tr><td><strong>TOTAL</strong></td><td><span class="mult">× ${r.rf.toFixed(2)}</span></td><td><span class="cite">clamped to ×0.5–×3.2</span></td></tr>`;
+    (r.calib ? `<tr><td>📡 Live mortality calibration (NCHS 65+, ${r.calib.nWeeks}-wk window)</td><td><span class="mult">× ${r.calibK.toFixed(3)} (ages 55+)</span></td><td><span class="cite">weeks ${r.calib.weekFirst} → ${r.calib.weekLast}: observed ${Math.round(r.calib.obsPerWeek).toLocaleString()}/wk at 65+ vs ${Math.round(r.calib.expPerWeek).toLocaleString()}/wk expected from this table + Census 2025 population${r.calib.clampHit ? ' · clamped' : ''}</span></td></tr>` : '') +
+    `<tr><td><strong>TOTAL</strong></td><td><span class="mult">× ${r.rf.toFixed(2)}</span></td><td><span class="cite">clamped to ×0.5–×3.2${r.calib ? ' · plus live calibration above' : ''}</span></td></tr>`;
 
   $('bday-table').querySelector('tbody').innerHTML = r.bdays.map(b =>
     `<tr><td>${b.age}</td><td>${b.age === r.age ? '— (current)' : fmtP(b.reach, 1)}</td><td>${b.die === null ? '—' : fmtP(b.die, 2)} <span class="note">(${b.dieBase === null ? '—' : 'avg ' + fmtP(b.dieBase, 2)})</span></td></tr>`).join('');
@@ -544,6 +600,70 @@ $('copyLink').addEventListener('click', () => {
   alert('Shareable subject URL is now in the address bar — copy it from there (browser API blocks clipboard writes here).');
 });
 
+// ---------------- LIVE DATA FEED (CDC/NCHS weekly provisional deaths) ----------------
+// data.cdc.gov 53g5-jf7x — "Provisional Percent of Deaths for COVID-19, Influenza, and RSV by
+// Select Characteristics": weekly all-cause `total_deaths` by age band, CORS-enabled, updated weekly.
+const FEED_URL = 'https://data.cdc.gov/resource/53g5-jf7x.json'
+  + '?$select=end_date,demographic_values,total_deaths'
+  + '&$where=' + encodeURIComponent("demographic_type='Age Group' AND pathogen='COVID-19'")
+  + '&$order=end_date DESC&$limit=300';
+let CALIB = null, FEED_OFF = false, FEED_BUSY = false;
+
+const fmtTs = ts => { try { return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(ts); } };
+function chip(htmlTxt){ $('feed-chip').innerHTML = htmlTxt; }
+
+function loadFeedCache(){ try { return JSON.parse(localStorage.getItem('ddd_feed_v1')); } catch (e) { return null; } }
+function saveFeedCache(c){ try { localStorage.setItem('ddd_feed_v1', JSON.stringify(c)); } catch (e) {} }
+function loadFeedOff(){ try { return localStorage.getItem('ddd_feed_off') === '1'; } catch (e) { return false; } }
+
+function feedChipText(c, ts){
+  if (!c) return '📊 Baseline only: SSA 2023 life table (no live calibration).';
+  return `📡 LIVE: ×${c.k65.toFixed(3)} calibration for ages 55+ · NCHS weeks ${c.weekFirst} → ${c.weekLast} · 65+ observed ≈ ${Math.round(c.obsPerWeek).toLocaleString()}/wk vs ${Math.round(c.expPerWeek).toLocaleString()}/wk table-expected · fetched ${fmtTs(ts)}`;
+}
+
+function applyCalib(c, ts){
+  CALIB = c && c.ok ? c : null;
+  chip(feedChipText(CALIB, ts || (CALIB && CALIB.fetchedTs)));
+  update();
+}
+
+async function refreshData(force){
+  if (FEED_BUSY) return;
+  const cache = loadFeedCache();
+  if (!force && cache && cache.calib && cache.calib.ok && Date.now() - cache.ts < 12 * 3600 * 1000){
+    applyCalib(cache.calib, cache.ts);
+    return;
+  }
+  if (FEED_OFF){ applyCalib(null); return; }
+  FEED_BUSY = true;
+  if (!CALIB) chip('📡 fetching NCHS weekly death data…');
+  try {
+    const res = await fetch(FEED_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    const calib = DDD.calibrate(rows);
+    if (!calib.ok) throw new Error(calib.reason || 'calibration failed');
+    saveFeedCache({ ts: Date.now(), calib });
+    applyCalib(Object.assign(calib, { fetchedTs: Date.now() }), Date.now());
+  } catch (e) {
+    chip('⚠️ Live feed unavailable (' + (e && e.message ? e.message : 'network') + ') — ' +
+         (cache && cache.calib && cache.calib.ok
+            ? 'using cached calibration ×' + cache.calib.k65.toFixed(3) + ' from ' + fmtTs(cache.ts)
+            : 'using SSA 2023 baseline.'));
+    if (!CALIB && cache && cache.calib && cache.calib.ok) { CALIB = cache.calib; update(); }
+  } finally {
+    FEED_BUSY = false;
+  }
+}
+
+$('btnFeed').addEventListener('click', () => refreshData(true));
+$('btnFeedOff').addEventListener('click', () => {
+  FEED_OFF = true;
+  try { localStorage.setItem('ddd_feed_off', '1'); } catch (e) {}
+  applyCalib(null);
+  chip('📊 Baseline only (live feed disabled — click ⟳ Update live data to re-enable).');
+});
+
 (function boot(){
   const p = new URLSearchParams(location.search);
   let subj = null;
@@ -552,8 +672,10 @@ $('copyLink').addEventListener('click', () => {
   } catch (e) {}
   if (!subj){ try { subj = JSON.parse(localStorage.getItem('ddd_subject_v3')); } catch (e) {} }
   if (!subj || typeof subj !== 'object') subj = JSON.parse(JSON.stringify(DEFAULT_SUBJECT));
+  FEED_OFF = loadFeedOff();
   applySubject(subj);
   setInterval(update, 60000);
+  refreshData(false);   // non-blocking: first paint uses cache/baseline, then live data lands
 })();
 </script>
 </body>

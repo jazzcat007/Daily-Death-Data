@@ -1,6 +1,7 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+(async () => {
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -22,8 +23,10 @@ ids.forEach(i => elems[i] = el(i));
 
 const sandbox = { document: { getElementById: id => elems[id] || (elems[id] = el(id)) },
   location: { href: 'file:///x/index.html', search: '' }, history: { replaceState(){} },
-  alert(){}, localStorage: { getItem: () => null, setItem(){} }, setInterval: () => 0, console,
-  URL, URLSearchParams, btoa, atob, escape, unescape, encodeURIComponent, decodeURIComponent };
+  alert(){}, localStorage: { _s: {}, getItem(k){ return this._s[k] ?? null; }, setItem(k, v){ this._s[k] = String(v); } }, setInterval: () => 0, console,
+  URL, URLSearchParams, btoa, atob, escape, unescape, encodeURIComponent, decodeURIComponent,
+  setTimeout, Date, Math, JSON, fetch: async () => ({ ok: true, status: 200, json: async () =>
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'nchs_rows.json'), 'utf8')) }) };
 sandbox.window = sandbox; sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(script, sandbox);
@@ -47,6 +50,9 @@ ok('countdown populated', /sunrises/.test(elems['median-countdown'].innerHTML));
 ok('cum bars populated', elems['cum-bars'].innerHTML.includes('10 years'));
 ok('life exp populated', /Remaining life expectancy/.test(elems['life-exp'].innerHTML));
 
+// wait for boot's async refreshData to land the live calibration
+await new Promise(r => setTimeout(r, 60));
+
 // interaction: switch to female & recompute without error
 elems['sex'].value = 'f';
 sandbox.update();
@@ -63,5 +69,15 @@ elems['birthdate'].value = '1946-06-14';
 sandbox.update();
 ok('restore ok', elems['daily-risk'].innerHTML.includes('%'));
 
+ok('live chip populated', elems['feed-chip'].innerHTML.includes('LIVE') && elems['feed-chip'].innerHTML.includes('×'), elems['feed-chip'].innerHTML.slice(0, 90));
+ok('factor table shows calibration', elems['factor-table']._tbody.innerHTML.includes('Live mortality calibration'));
+
+// feed failure path → falls back to cache
+sandbox.fetch = async () => ({ ok: false, status: 503, json: async () => [] });
+await sandbox.refreshData(true);
+await new Promise(r => setTimeout(r, 20));
+ok('feed failure uses cache', elems['feed-chip'].innerHTML.includes('cached calibration'));
+
 console.log(fails ? `\n${fails} FAILURES` : '\nALL UI SMOKE TESTS PASS');
 process.exit(fails ? 1 : 0);
+})();
