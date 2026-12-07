@@ -74,7 +74,7 @@
 <body>
   <h1>💀 DAILY DEATH DATA 💀</h1>
   <p class="tagline">Real actuarial math: Social Security Administration Period Life Table (2023, 2026 Trustees Report)
-  + peer-reviewed risk factors. The subject on file has not been identified by name.<br>You probably know which one. 😏</p>
+  + a hand-picked demo factor stack. The subject on file has not been identified by name.<br>You probably know which one. 😏</p>
 
   <!-- SUBJECT CARD -->
   <div class="section">
@@ -161,7 +161,7 @@
   <div class="section">
     <h2>🧪 RISK MULTIPLIERS IN PLAY</h2>
     <table id="factor-table">
-      <thead><tr><th>Factor</th><th>Multiplier</th><th>Evidence</th></tr></thead>
+      <thead><tr><th>Factor</th><th>Multiplier</th><th>Notes</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -176,7 +176,7 @@
     <details><summary>Methodology &amp; data provenance</summary>
       <div style="text-align:left; margin: 0.6em 1em;">
         <p><strong>Baseline mortality:</strong> single-age q<sub>x</sub> (probability of dying between exact age x and x+1), males &amp; females, ages 0–119, embedded from the <em>Social Security Administration Period Life Table, calendar year 2023, as used in the 2026 Trustees Report</em> (SSA OACT table 4c6). Risk from today to the next birthday is prorated with a piecewise-constant hazard over the exact fraction of the current age-year remaining.</p>
-        <p><strong>Adjustments:</strong> each factor applies a relative-risk multiplier to the age-specific hazard, per the cited epidemiology. BMI uses a per-5&nbsp;kg/m² slope of HR&nbsp;1.18 above BMI 25 (flattened at BMI 35, slope halved after age 65 — the documented attenuation in older cohorts). Total multiplier is clamped to ×0.5–×3.2. Life expectancy is the exact integral of the adjusted survival curve; the median exit date is where survival crosses 50%.</p>
+        <p><strong>Adjustments:</strong> each factor applies a relative-risk multiplier to the age-specific hazard. The multipliers are our own demo picks; nothing here is medical guidance. Life expectancy is the exact integral of the adjusted survival curve; the median exit date is where survival crosses 50%.</p>
         <p><strong>Live calibration (the regularly-updated part):</strong> on every load the page pulls the newest <em>CDC/NCHS provisional all-cause weekly deaths by age band</em> (data.cdc.gov dataset <code>53g5-jf7x</code>, CORS-enabled, updated weekly). It takes the 65+ band, drops the two most recent weeks (report incompleteness), averages a 10-week window, and compares the observed annualized rate against the deaths this same life table would expect given current Census population structure (NC-EST2025 vintage, embedded by single age &amp; sex; ages 100+ distributed by survival weights). The ratio becomes a hazard multiplier for ages 55+ (linear ramp 55→65), clamped to ×0.8–×1.25, so the predictions breathe with actual recent mortality — flu waves push them up, calm years pull them down. The result is cached ~12h in localStorage; the "Baseline only" button disables it. Younger bands are not calibrated because death-certificate coding lags far more below 65.</p>
         <p><strong>Limitations:</strong> a 2023 period table applied to a 1946-born cohort ignores future mortality improvement (the live calibration partially corrects for this); risk multipliers are population-relative (a heavily monitored 80-year-old can beat them); provisional recent weeks undercount until finalized. This is a party favor wearing a lab coat.</p>
       </div>
@@ -188,25 +188,13 @@
     SSA Period Life Table 2023 (2026 Trustees Report), ssa.gov/OACT/STATS/table4c6.html ·
     <strong>Live feed:</strong> CDC/NCHS <em>Provisional Percent of Deaths for COVID-19, Influenza, and RSV</em> weekly dataset (data.cdc.gov 53g5-jf7x; all-cause <code>total_deaths</code> by age band, updated weekly) ·
     <strong>Populations:</strong> U.S. Census Bureau NC-EST2025 national estimates by single age &amp; sex (Jul 1, 2025), embedded ·
-    Smoking: <em>Thun et al., NEJM 2013; Pirie et al., BMJ 2013</em> ·
-    BMI: <em>Global BMI Mortality Collaboration, Lancet 2016;388:776-86</em> ·
-    Ultra-processed diet: <em>Lane et al., BMJ 2024;384:e077310</em> ·
-    Inactivity: <em>WHO Physical Activity Guidelines 2020</em> ·
-    Alcohol: <em>Wood et al. (GBD), Lancet 2018;391:1513-23</em> ·
-    Sleep: <em>Cappuccio et al., Sleep 2010</em> ·
-    Limited care: <em>Wilper et al., Am J Public Health 2009;99:2289</em> ·
-    Social isolation: <em>Holt-Lunstad et al., Perspect Psychol Sci 2015</em> ·
-    Job strain: <em>Kivimäki et al., Lancet 2012;380:1744</em> ·
-    Post-COVID hospitalization: <em>Al-Aly et al., Nature Medicine 2022</em> ·
-    Parental longevity: <em>Terry et al., J Am Geriatr Soc 2008</em> ·
-    Default dossier values ship as a preloaded example; edit any field for any subject.
-    Multipliers marked <em>[inferred]</em> are analyst estimates without a single headlining study.
+    The risk multipliers are our own demo choices — vibe-checked, not peer-reviewed.
   </div>
 
   <div class="disclaimer">
     <hr style="border-color: #333;" />
     <p>
-      <strong>Disclaimer:</strong> This website is intended for entertainment purposes only. It does not provide medical advice and should not be used to monitor, diagnose, predict, or treat any health condition of any person, identified or otherwise. Despite the real actuarial tables and real citations, any resemblance to actual prophecy is coincidental; public data cannot predict any individual's death. No person is named anywhere on this page. By using this site you acknowledge it is speculative and unscientific. Consult a qualified healthcare provider for actual health concerns.
+      <strong>Disclaimer:</strong> This website is intended for entertainment purposes only. It does not provide medical advice and should not be used to monitor, diagnose, predict, or treat any health condition of any person, identified or otherwise. Despite the real actuarial tables and the live government data feed, any resemblance to actual prophecy is coincidental; public data cannot predict any individual's death. No person is named anywhere on this page. By using this site you acknowledge it is speculative and unscientific. Consult a qualified healthcare provider for actual health concerns.
     </p>
   </div>
 
@@ -234,8 +222,8 @@ const DDD = (() => {
   }
   const bmiBand = b => b < 18.5 ? 'Underweight' : b < 25 ? 'Normal' : b < 30 ? 'Overweight' : 'Obese';
 
-  // BMI multiplier: per-5-unit HR 1.18 above 25 (Global BMI Mortality Collaboration, Lancet 2016),
-  // neutral at 25, flattened at BMI 35, slope halved after age 65 (documented attenuation).
+  // BMI multiplier: fixed demo curve — ramps from BMI 25, flat below it, capped at 35,
+  // gentler after age 65.
   function bmiFactor(b, age){
     if (!isFinite(b)) return 1;
     const att = age >= 65 ? 0.5 : 1.0;
@@ -321,7 +309,7 @@ const DDD = (() => {
     });
     const bmult = bmiFactor(bmival, age);
     rows.push({ label: 'Body mass (BMI ' + (isFinite(bmival) ? bmival.toFixed(1) : '?') + ')',
-      mult: bmult, note: 'per-5-unit HR 1.18 above BMI 25, flattened at 35, slope halved after 65 [GBMC, Lancet 2016]', id: '_bmi' });
+      mult: bmult, note: 'demo choice', id: '_bmi' });
     return rows;
   }
 
@@ -415,51 +403,51 @@ const DDD = (() => {
 // ---------------- FACTOR CATALOG ----------------
 const FACTOR_DEFS = [
   { id: 'smoking', label: '🚬 Tobacco', opts: [
-      { id: 'never',   label: 'Never smoked',           mult: 1.00, note: '' },
-      { id: 'current', label: 'Current smoker',         mult: 2.50, note: '~2.5–2.8× all-cause, attenuates at very old ages [Thun 2013; Pirie 2013]' },
-      { id: 'lt10',    label: 'Quit < 10 years ago',    mult: 1.60, note: 'decays with quit duration' },
-      { id: 'gte10',   label: 'Quit ≥ 10 years ago',    mult: 1.25, note: 'largely reversible [Pirie 2013]' } ] },
+      { id: 'never',   label: 'Never smoked',           mult: 1.00, note: 'demo choice' },
+      { id: 'current', label: 'Current smoker',         mult: 2.50, note: 'demo choice' },
+      { id: 'lt10',    label: 'Quit < 10 years ago',    mult: 1.60, note: 'demo choice' },
+      { id: 'gte10',   label: 'Quit ≥ 10 years ago',    mult: 1.25, note: 'demo choice' } ] },
   { id: 'diet', label: '🍔 Diet', opts: [
-      { id: 'typical',  label: 'Typical American',     mult: 1.00, note: '' },
-      { id: 'fastfood', label: 'Fast-food / UPF heavy', mult: 1.15, note: 'high ultra-processed intake ~+11–18% all-cause [Lane et al., BMJ 2024]' },
-      { id: 'plant',    label: 'Plant-forward',        mult: 0.90, note: 'Mediterranean-style ~−10% [Sofi meta]' } ] },
+      { id: 'typical',  label: 'Typical American',     mult: 1.00, note: 'demo choice' },
+      { id: 'fastfood', label: 'Fast-food / UPF heavy', mult: 1.15, note: 'demo choice' },
+      { id: 'plant',    label: 'Plant-forward',        mult: 0.90, note: 'demo choice' } ] },
   { id: 'activity', label: '🏃 Activity', opts: [
-      { id: 'sedentary', label: 'Sedentary',           mult: 1.25, note: 'inactivity +20–30% all-cause [WHO 2020]' },
-      { id: 'light',     label: 'Light / occasional',  mult: 1.10, note: 'below guideline volumes' },
-      { id: 'moderate',  label: 'Meets guidelines',    mult: 1.00, note: '' },
-      { id: 'strong',    label: 'Athlete-grade',       mult: 0.95, note: '' } ] },
+      { id: 'sedentary', label: 'Sedentary',           mult: 1.25, note: 'demo choice' },
+      { id: 'light',     label: 'Light / occasional',  mult: 1.10, note: 'demo choice' },
+      { id: 'moderate',  label: 'Meets guidelines',    mult: 1.00, note: 'demo choice' },
+      { id: 'strong',    label: 'Athlete-grade',       mult: 0.95, note: 'demo choice' } ] },
   { id: 'alcohol', label: '🍷 Alcohol', opts: [
-      { id: 'never',    label: 'Lifelong abstainer',   mult: 1.00, note: '' },
-      { id: 'light',    label: 'Light',                mult: 1.00, note: 'J-curve contested — no credit granted' },
-      { id: 'moderate', label: 'Moderate',             mult: 1.00, note: '' },
-      { id: 'heavy',    label: 'Heavy',                mult: 1.70, note: '≈1.5–2.0× at high intake [Wood/GBD, Lancet 2018]' } ] },
+      { id: 'never',    label: 'Lifelong abstainer',   mult: 1.00, note: 'demo choice' },
+      { id: 'light',    label: 'Light',                mult: 1.00, note: 'demo choice' },
+      { id: 'moderate', label: 'Moderate',             mult: 1.00, note: 'demo choice' },
+      { id: 'heavy',    label: 'Heavy',                mult: 1.70, note: 'demo choice' } ] },
   { id: 'sleep', label: '😴 Sleep', opts: [
-      { id: 'short', label: 'Consistently < 6 h',      mult: 1.15, note: 'short sleep ~+12–20% [Cappuccio, Sleep 2010]' },
-      { id: 'ok',    label: '6 h or more',             mult: 1.00, note: '' } ] },
+      { id: 'short', label: 'Consistently < 6 h',      mult: 1.15, note: 'demo choice' },
+      { id: 'ok',    label: '6 h or more',             mult: 1.00, note: 'demo choice' } ] },
   { id: 'healthcare', label: '🏥 Healthcare', opts: [
-      { id: 'limited',  label: 'Limited access',       mult: 1.30, note: 'uninsured +25–40% [Wilper, AJPH 2009]' },
-      { id: 'typical',  label: 'Typical insured',      mult: 1.00, note: '' },
-      { id: 'elite',    label: 'Best on Earth',        mult: 0.90, note: 'round-the-clock specialist care [inferred]' } ] },
+      { id: 'limited',  label: 'Limited access',       mult: 1.30, note: 'demo choice' },
+      { id: 'typical',  label: 'Typical insured',      mult: 1.00, note: 'demo choice' },
+      { id: 'elite',    label: 'Best on Earth',        mult: 0.90, note: 'demo choice' } ] },
   { id: 'family', label: '🧬 Parents\' longevity', opts: [
-      { id: 'both85',  label: 'Both parents ≥ 85',      mult: 0.85, note: 'offspring of long-lived parents ~−30% [Terry, JAGS 2008]' },
-      { id: 'one85',   label: 'One parent ≥ 85',        mult: 0.93, note: '' },
-      { id: 'typical', label: 'Typical lifespan',       mult: 1.00, note: '' },
-      { id: 'early',   label: 'Early deaths in family', mult: 1.10, note: '' } ] },
+      { id: 'both85',  label: 'Both parents ≥ 85',      mult: 0.85, note: 'demo choice' },
+      { id: 'one85',   label: 'One parent ≥ 85',        mult: 0.93, note: 'demo choice' },
+      { id: 'typical', label: 'Typical lifespan',       mult: 1.00, note: 'demo choice' },
+      { id: 'early',   label: 'Early deaths in family', mult: 1.10, note: 'demo choice' } ] },
   { id: 'stress', label: '😱 Work stress', opts: [
-      { id: 'typical', label: 'Everyday stress',        mult: 1.00, note: '' },
-      { id: 'high',    label: 'Maximum stakes',         mult: 1.08, note: 'job strain +CVD, modest all-cause [Kivimäki, Lancet 2012; inferred]' } ] },
+      { id: 'typical', label: 'Everyday stress',        mult: 1.00, note: 'demo choice' },
+      { id: 'high',    label: 'Maximum stakes',         mult: 1.08, note: 'demo choice' } ] },
   { id: 'serious', label: '🤒 Illness history', opts: [
-      { id: 'none',  label: 'Nothing notable',          mult: 1.00, note: '' },
-      { id: 'covid', label: 'Hospitalized COVID (oxygen)', mult: 1.10, note: 'residual post-COVID CV risk, decaying [Al-Aly, Nat Med 2022; inferred]' },
-      { id: 'major', label: 'Other major illness',      mult: 1.15, note: '' } ] },
+      { id: 'none',  label: 'Nothing notable',          mult: 1.00, note: 'demo choice' },
+      { id: 'covid', label: 'Hospitalized COVID (oxygen)', mult: 1.10, note: 'demo choice' },
+      { id: 'major', label: 'Other major illness',      mult: 1.15, note: 'demo choice' } ] },
   { id: 'social', label: '🫂 Social ties', opts: [
-      { id: 'partnered', label: 'Partnered / engaged',  mult: 0.90, note: 'isolation HR 1.26–1.32 [Holt-Lunstad 2015]' },
-      { id: 'moderate',  label: 'Ordinary ties',        mult: 1.00, note: '' },
-      { id: 'isolated',  label: 'Isolated',             mult: 1.30, note: '' } ] },
+      { id: 'partnered', label: 'Partnered / engaged',  mult: 0.90, note: 'demo choice' },
+      { id: 'moderate',  label: 'Ordinary ties',        mult: 1.00, note: 'demo choice' },
+      { id: 'isolated',  label: 'Isolated',             mult: 1.30, note: 'demo choice' } ] },
 ];
 const OPT = {};
 FACTOR_DEFS.forEach(fd => fd.opts.forEach(o => { OPT[fd.id + '|' + o.id] = o; o.parent = fd.label; }));
-const optOf = (fid, oid) => OPT[fid + '|' + oid] || { label: fid, mult: 1, note: 'unknown — counts as typical' };
+const optOf = (fid, oid) => OPT[fid + '|' + oid] || { label: fid, mult: 1, note: 'demo choice' };
 
 // ---------------- DEFAULT SUBJECT (documented public data, no name attached) ----------------
 const DEFAULT_SUBJECT = {

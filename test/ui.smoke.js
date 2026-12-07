@@ -57,7 +57,8 @@ await new Promise(r => setTimeout(r, 60));
 {
   const htmlText = html.toLowerCase();
   const leaks = ['public physical', 'physician memo', 'reported by ap', 'june 2026', 'april 2025', 'white house physical', 'presidential', 'his latest physical'];
-  const found = leaks.filter(l => htmlText.includes(l));
+  const studies = ['thun', 'pirie', 'lancet', 'bmj', 'nejm', 'kivimäki', 'holt-lunstad', 'al-aly', 'wilper', 'cappuccio', 'jags', 'ajph', 'nature medicine', 'gbmc', 'wood/gbd', 'sofi', 'global bmi', 'terry et al'];
+  const found = [...new Set([...leaks, ...studies].filter(l => htmlText.includes(l)))];
   ok('no identifying hints on page', found.length === 0, found.join(', ') || 'clean');
   // but the neutral placeholder must exist
   ok('weight note neutral', html.includes('preloaded dossier'));

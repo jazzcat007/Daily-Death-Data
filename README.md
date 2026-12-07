@@ -43,7 +43,9 @@ no build, no dependencies, no names.
    OACT table 4c6). Today→next-birthday risk is `1 − e^(−h·RF·(1−f))` with `h = −ln(1−qx)`, the
    exact fraction `f` of the current age-year elapsed.
 2. **Factors:** each documented trait applies a relative-risk multiplier to the age-specific hazard
-   (the standard "mortality scale factor" approach):
+   (the standard "mortality scale factor" approach). On the page these are presented as our own
+   demo choices — the study names below are engineering notes for the curious, printed nowhere
+   in the shipped file:
    smoking ×2.5 current/×1.6 recent quitter/×1.25 long-quit (Thun *NEJM* 2013; Pirie *BMJ* 2013);
    BMI per-5-unit HR 1.18 above 25, neutral 18.5–25, flattened at 35, halved after 65 (Global BMI
    Mortality Collaboration, *Lancet* 2016); ultra-processed diet ×1.15 (Lane *BMJ* 2024);
