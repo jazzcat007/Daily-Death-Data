@@ -53,6 +53,16 @@ ok('life exp populated', /Remaining life expectancy/.test(elems['life-exp'].inne
 // wait for boot's async refreshData to land the live calibration
 await new Promise(r => setTimeout(r, 60));
 
+// deniability guard: page must never tie the defaults to a specific person's records
+{
+  const htmlText = html.toLowerCase();
+  const leaks = ['public physical', 'physician memo', 'reported by ap', 'june 2026', 'april 2025', 'white house physical', 'presidential', 'his latest physical'];
+  const found = leaks.filter(l => htmlText.includes(l));
+  ok('no identifying hints on page', found.length === 0, found.join(', ') || 'clean');
+  // but the neutral placeholder must exist
+  ok('weight note neutral', html.includes('preloaded dossier'));
+}
+
 // interaction: switch to female & recompute without error
 elems['sex'].value = 'f';
 sandbox.update();
