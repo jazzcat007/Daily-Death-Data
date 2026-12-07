@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>💀 DAILY DEATH DATA 💀</title>
+  <style>
+    body {
+      background: url("https://www.transparenttextures.com/patterns/asfalt-dark.png");
+      color: #00FF00;
+      font-family: "Comic Sans MS", "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 2em 1em;
+      background-color: black;
+    }
+    h1 {
+      font-size: 2.5em;
+      color: #FF00FF;
+      text-shadow: 2px 2px 4px #00FFFF;
+      border: 3px double #FF00FF;
+      padding: 0.5em;
+      background: linear-gradient(to bottom, #000000, #220022);
+      box-shadow: 0 0 20px #FF00FF;
+      margin: 0 auto;
+      max-width: 760px;
+    }
+    .tagline { color: #FF00CC; margin: 0.8em auto 0; font-size: 0.95em; max-width: 720px; }
+    .section {
+      border: 3px dashed #00FF00;
+      padding: 1em;
+      margin: 2em auto;
+      background-color: #111;
+      max-width: 700px;
+    }
+    h2 { color: #00FFCC; font-size: 1.15em; margin: 0.2em 0 0.8em; letter-spacing: 1px; }
+    .data { font-size: 1.05em; margin: 0.8em 0; color: #00FFCC; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; justify-content: center; margin: 0.6em 0; }
+    .row label { color: #00FF00; }
+    input, select, button {
+      background-color: #000;
+      color: #00FF00;
+      font-family: inherit;
+      padding: 5px;
+      border: 2px groove #00FF00;
+      font-size: 1em;
+      margin-top: 0.4em;
+    }
+    button { cursor: pointer; padding: 6px 12px; color: #FF00FF; border-color: #FF00FF; }
+    button:hover { background: #220033; }
+    .big { font-size: 1.5em; color: #FFFF00; text-shadow: 0 0 8px #FFAA00; margin: 0.5em 0; }
+    .num { color: #FFFFFF; }
+    .note { font-size: 0.72em; color: #777; }
+    table { margin: 0.8em auto; border-collapse: collapse; font-size: 0.9em; }
+    th, td { border: 1px solid #004400; padding: 3px 10px; color: #00FFCC; }
+    th { color: #FF88FF; background: #0a0a0a; }
+    td .mult { color: #FFFF44; }
+    td .cite { color: #666; font-size: 0.8em; }
+    .delta-good { color: #55FF88; }
+    .delta-bad  { color: #FF6666; }
+    .bar { background: #002200; border: 1px solid #006600; height: 14px; margin: 4px auto; max-width: 420px; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, #00FF66, #FFFF00, #FF2200); }
+    svg text { font-size: 10px; fill: #00FF66; }
+    details { color: #99FFCC; font-size: 0.8em; margin-top: 1em; }
+    summary { cursor: pointer; color: #00FF66; }
+    .sources { text-align: left; font-size: 0.72em; color: #888; max-width: 680px; margin: 1em auto; line-height: 1.5; }
+    .disclaimer { font-size: 0.7em; color: #888; margin-top: 4em; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .flash { color: #FFFF00; animation: blink 1.2s infinite steps(1); }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    @media (max-width: 600px) { h1 { font-size: 1.5em; } }
+  </style>
+</head>
+<body>
+  <h1>💀 DAILY DEATH DATA 💀</h1>
+  <p class="tagline">Real actuarial math: Social Security Administration Period Life Table (2023, 2026 Trustees Report)
+  + peer-reviewed risk factors. The subject on file has not been identified by name.<br>You probably know which one. 😏</p>
+
+  <!-- SUBJECT CARD -->
+  <div class="section">
+    <h2>🧾 SUBJECT DOSSIER</h2>
+    <div class="row">
+      <button id="presetDefault" title="Reset to the documented defaults">Default subject</button>
+      <button id="presetNeutral" title="Same body, all factors typical">Average-risk factors</button>
+      <button id="copyLink">Copy link 🔗</button>
+    </div>
+    <div class="row">
+      <label>Sex:
+        <select id="sex">
+          <option value="m" selected>Male</option>
+          <option value="f">Female</option>
+        </select>
+      </label>
+      <label>🎂 Birthdate: <input type="date" id="birthdate" value="1946-06-14" /></label>
+    </div>
+    <div class="row">
+      <label>🧍 Height:
+        <select id="heightFeet">
+          <option value="4">4 ft</option><option value="5">5 ft</option>
+          <option value="6" selected>6 ft</option><option value="7">7 ft</option>
+        </select>
+        <select id="heightInches">
+          <option value="0">0 in</option><option value="1">1 in</option><option value="2">2 in</option>
+          <option value="3" selected>3 in</option><option value="4">4 in</option><option value="5">5 in</option>
+          <option value="6">6 in</option><option value="7">7 in</option><option value="8">8 in</option>
+          <option value="9">9 in</option><option value="10">10 in</option><option value="11">11 in</option>
+        </select>
+      </label>
+      <label>⚖️ Weight: <input type="number" id="weight" value="238" min="20" max="800" step="1" /> lbs
+        <div class="note">latest public physical, June 2026 (6'3", 238 lb, BMI 29.7)</div>
+      </label>
+    </div>
+    <div class="row">
+      <label>🚬 Tobacco: <select id="f-smoking"></select></label>
+      <label>🍔 Diet: <select id="f-diet"></select></label>
+      <label>🏃 Activity: <select id="f-activity"></select></label>
+      <label>🍷 Alcohol: <select id="f-alcohol"></select></label>
+      <label>😴 Sleep: <select id="f-sleep"></select></label>
+      <label>🏥 Healthcare: <select id="f-healthcare"></select></label>
+      <label>🧬 Parents' longevity: <select id="f-family"></select></label>
+      <label>😱 Work stress: <select id="f-stress"></select></label>
+      <label>🤒 Illness history: <select id="f-serious"></select></label>
+      <label>🫂 Social ties: <select id="f-social"></select></label>
+    </div>
+  </div>
+
+  <!-- DAILY READOUT -->
+  <div class="section">
+    <h2>📆 TODAY'S DEATH DATA</h2>
+    <div class="data" id="today"></div>
+    <div class="data" id="age"></div>
+    <div class="data" id="bmi"></div>
+    <div class="big" id="daily-risk"></div>
+    <div class="data" id="odds-today"></div>
+    <div class="data" id="annual-risk"></div>
+    <div class="data" id="next-birthday"></div>
+  </div>
+
+  <!-- SURVIVAL -->
+  <div class="section">
+    <h2>📊 SURVIVAL PROJECTIONS</h2>
+    <div class="data">Chance of dying within…</div>
+    <div id="cum-bars"></div>
+    <div class="data" id="surv-list"></div>
+    <div class="data" id="life-exp"></div>
+    <div class="big">☠️ Projected median exit: <span class="flash" id="median-date"></span></div>
+    <div class="data" id="median-countdown"></div>
+    <div class="data" id="days-lived"></div>
+  </div>
+
+  <!-- CHART -->
+  <div class="section">
+    <h2>📈 ANNUAL DEATH PROBABILITY BY AGE</h2>
+    <svg id="chart" width="680" height="250" viewBox="0 0 680 250" role="img" aria-label="chart"></svg>
+    <div class="note">gray = official life table (average American, same age &amp; sex) · pink = this subject with all factors applied · yellow "now" / magenta "50%" markers</div>
+  </div>
+
+  <!-- FACTOR TABLE -->
+  <div class="section">
+    <h2>🧪 RISK MULTIPLIERS IN PLAY</h2>
+    <table id="factor-table">
+      <thead><tr><th>Factor</th><th>Multiplier</th><th>Evidence</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- BIRTHDAY FEED -->
+  <div class="section">
+    <h2>🗞️ COMING BIRTHDAYS FEED</h2>
+    <table id="bday-table">
+      <thead><tr><th>Age</th><th>P(alive)</th><th>P(die that age-year)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <details><summary>Methodology &amp; data provenance</summary>
+      <div style="text-align:left; margin: 0.6em 1em;">
+        <p><strong>Baseline mortality:</strong> single-age q<sub>x</sub> (probability of dying between exact age x and x+1), males &amp; females, ages 0–119, embedded from the <em>Social Security Administration Period Life Table, calendar year 2023, as used in the 2026 Trustees Report</em> (SSA OACT table 4c6). Risk from today to the next birthday is prorated with a piecewise-constant hazard over the exact fraction of the current age-year remaining.</p>
+        <p><strong>Adjustments:</strong> each factor applies a relative-risk multiplier to the age-specific hazard, per the cited epidemiology. BMI uses a per-5&nbsp;kg/m² slope of HR&nbsp;1.18 above BMI 25 (flattened at BMI 35, slope halved after age 65 — the documented attenuation in older cohorts). Total multiplier is clamped to ×0.5–×3.2. Life expectancy is the exact integral of the adjusted survival curve; the median exit date is where survival crosses 50%.</p>
+        <p><strong>Limitations:</strong> a 2023 period table applied to a 1946-born cohort ignores future mortality improvement; risk multipliers are population-relative (a heavily monitored 80-year-old can beat them). This is a party favor wearing a lab coat.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="sources">
+    <strong>Data sources:</strong>
+    SSA Period Life Table 2023 (2026 Trustees Report), ssa.gov/OACT/STATS/table4c6.html ·
+    Smoking: <em>Thun et al., NEJM 2013; Pirie et al., BMJ 2013</em> ·
+    BMI: <em>Global BMI Mortality Collaboration, Lancet 2016;388:776-86</em> ·
+    Ultra-processed diet: <em>Lane et al., BMJ 2024;384:e077310</em> ·
+    Inactivity: <em>WHO Physical Activity Guidelines 2020</em> ·
+    Alcohol: <em>Wood et al. (GBD), Lancet 2018;391:1513-23</em> ·
+    Sleep: <em>Cappuccio et al., Sleep 2010</em> ·
+    Limited care: <em>Wilper et al., Am J Public Health 2009;99:2289</em> ·
+    Social isolation: <em>Holt-Lunstad et al., Perspect Psychol Sci 2015</em> ·
+    Job strain: <em>Kivimäki et al., Lancet 2012;380:1744</em> ·
+    Post-COVID hospitalization: <em>Al-Aly et al., Nature Medicine 2022</em> ·
+    Parental longevity: <em>Terry et al., J Am Geriatr Soc 2008</em> ·
+    Subject metrics: June 2026 physician memo (6'3", 238 lb) and April 2025 memo (224 lb), as reported by AP.
+    Multipliers marked <em>[inferred]</em> are analyst estimates without a single headlining study.
+  </div>
+
+  <div class="disclaimer">
+    <hr style="border-color: #333;" />
+    <p>
+      <strong>Disclaimer:</strong> This website is intended for entertainment purposes only. It does not provide medical advice and should not be used to monitor, diagnose, predict, or treat any health condition of any person, identified or otherwise. Despite the real actuarial tables and real citations, any resemblance to actual prophecy is coincidental; public data cannot predict any individual's death. No person is named anywhere on this page. By using this site you acknowledge it is speculative and unscientific. Consult a qualified healthcare provider for actual health concerns.
+    </p>
+  </div>
+
+<script>
+//ENGINE-BEGIN
+'use strict';
+const DDD = (() => {
+  // qx by single age 0..119 — SSA Period Life Table, calendar year 2023 (2026 Trustees Report, table 4c6)
+  const QX_M = [0.006015,0.000479,0.00032,0.000249,0.000194,0.000159,0.000137,0.000125,0.00012,0.00012,0.000125,0.00014,0.000173,0.000233,0.000327,0.000463,0.000634,0.000819,0.000999,0.001138,0.001235,0.001315,0.001378,0.001439,0.001509,0.001595,0.001685,0.001783,0.001876,0.00197,0.002085,0.002202,0.002308,0.002407,0.00249,0.002577,0.002665,0.002764,0.002864,0.002987,0.003115,0.003253,0.003419,0.0036,0.003777,0.003931,0.004073,0.004245,0.004477,0.004795,0.005126,0.005496,0.005917,0.006404,0.006923,0.007491,0.008173,0.008938,0.009714,0.010494,0.011337,0.012232,0.013196,0.014229,0.015316,0.016455,0.017574,0.018735,0.019981,0.021366,0.022903,0.024615,0.026504,0.028648,0.031071,0.033802,0.03701,0.041158,0.045461,0.050346,0.055633,0.061757,0.068358,0.07542,0.083364,0.09268,0.103459,0.115502,0.129018,0.14381,0.159458,0.176551,0.19536,0.216286,0.238799,0.262268,0.286291,0.310944,0.332325,0.349036,0.366568,0.38496,0.404252,0.424488,0.445712,0.467998,0.491398,0.515968,0.541766,0.568854,0.597297,0.627162,0.65852,0.691446,0.726018,0.762319,0.800435,0.840457,0.88248,0.926604];
+  const QX_F = [0.005125,0.000392,0.000229,0.000188,0.000155,0.000133,0.000115,0.000105,0.0001,9.8e-05,0.000101,0.000111,0.000126,0.000152,0.000188,0.000229,0.000273,0.000323,0.000372,0.00041,0.000441,0.000476,0.000513,0.000546,0.000582,0.000609,0.000641,0.000683,0.00074,0.000808,0.000878,0.000947,0.001018,0.001089,0.001154,0.001209,0.001263,0.001347,0.001438,0.001533,0.001643,0.001742,0.001845,0.001954,0.002075,0.002187,0.002306,0.002438,0.002595,0.002791,0.00303,0.003288,0.003554,0.003847,0.004172,0.004532,0.004923,0.005365,0.005815,0.006333,0.006923,0.007555,0.00822,0.008881,0.009514,0.010188,0.01088,0.011659,0.012543,0.013581,0.014769,0.016153,0.017705,0.019495,0.021533,0.023846,0.026458,0.0297,0.033135,0.036982,0.041183,0.045959,0.051282,0.057262,0.064107,0.071752,0.08049,0.090566,0.102204,0.115178,0.129176,0.144229,0.160353,0.177635,0.196502,0.216846,0.23875,0.261359,0.283899,0.306491,0.32968,0.353333,0.3773,0.401416,0.425501,0.451031,0.478092,0.506778,0.537185,0.568854,0.597297,0.627162,0.65852,0.691446,0.726018,0.762319,0.800435,0.840457,0.88248,0.926604];
+  const MAX_AGE = 120, DAY_YEAR = 365.2425;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function qx(sex, x){ x = clamp(Math.floor(x), 0, 119); return (sex === 'f' ? QX_F : QX_M)[x]; }
+  function hz(sex, x, rf){ const q = Math.min(qx(sex, x), 0.9995); return -Math.log(1 - q) * (rf || 1); }
+
+  function bmiOf(hIn, wt){
+    const kg = wt * 0.45359237, m = hIn * 0.0254;
+    return (wt > 0 && hIn > 0) ? kg / (m * m) : NaN;
+  }
+  const bmiBand = b => b < 18.5 ? 'Underweight' : b < 25 ? 'Normal' : b < 30 ? 'Overweight' : 'Obese';
+
+  // BMI multiplier: per-5-unit HR 1.18 above 25 (Global BMI Mortality Collaboration, Lancet 2016),
+  // neutral at 25, flattened at BMI 35, slope halved after age 65 (documented attenuation).
+  function bmiFactor(b, age){
+    if (!isFinite(b)) return 1;
+    const att = age >= 65 ? 0.5 : 1.0;
+    if (b < 18.5) return 1 + 0.5 * att;
+    const excess = clamp(b, 25, 35) - 25;
+    return Math.exp((Math.log(1.18) / 5) * att * excess);
+  }
+
+  function exactAge(birth, now){
+    let age = now.getFullYear() - birth.getFullYear();
+    const m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+    const by = new Date(birth.getFullYear() + age, birth.getMonth(), birth.getDate());
+    const ny = new Date(birth.getFullYear() + age + 1, birth.getMonth(), birth.getDate());
+    const frac = clamp((now - by) / (ny - by), 0, 0.999999);
+    return { age, frac, years: age + frac };
+  }
+
+  // Piecewise-constant hazard model from `years` (now) onward; cum[k] = ∫ from now to age k.
+  function model(sex, years, rf){
+    const a0 = Math.floor(years);
+    const cum = new Array(MAX_AGE + 1).fill(0);
+    cum[a0] = 0;
+    cum[a0 + 1] = hz(sex, a0, rf) * (a0 + 1 - years);
+    for (let k = a0 + 1; k < MAX_AGE; k++) cum[k + 1] = cum[k] + hz(sex, k, rf);
+    const Hof = tau => {
+      const f = Math.floor(tau);
+      if (f <= a0) return hz(sex, a0, rf) * (tau - years);
+      return cum[f] + hz(sex, f, rf) * (tau - f);
+    };
+    const S = tau => Math.exp(-Hof(tau));
+    const hA = hz(sex, a0, rf);
+    return { a0, cum, Hof, S, hA };
+  }
+
+  function breakdown(sub, age, bmival, optOf){
+    const rows = [];
+    ['smoking','diet','activity','alcohol','sleep','healthcare','family','stress','serious','social'].forEach(id => {
+      const o = optOf(id, sub.factors[id]);
+      rows.push({ label: o.label, mult: o.mult, note: o.note, id });
+    });
+    const bmult = bmiFactor(bmival, age);
+    rows.push({ label: 'Body mass (BMI ' + (isFinite(bmival) ? bmival.toFixed(1) : '?') + ')',
+      mult: bmult, note: 'per-5-unit HR 1.18 above BMI 25, flattened at 35, slope halved after 65 [GBMC, Lancet 2016]', id: '_bmi' });
+    return rows;
+  }
+
+  function compute(sub, now, optOf){
+    const birth = new Date(sub.birth + 'T00:00:00');
+    if (isNaN(birth) || birth > now) return { error: 'birth' };
+    const { age, frac, years } = exactAge(birth, now);
+    const bmival = bmiOf(+sub.heightFeet * 12 + +sub.heightInches, +sub.weight);
+    const bd = breakdown(sub, years, bmival, optOf);
+    const rf = clamp(bd.reduce((a, r) => a * r.mult, 1), 0.5, 3.2);
+
+    const calc = model(sub.sex, years, rf);
+    const base = model(sub.sex, years, 1);
+
+    const daily = 1 - Math.exp(-calc.hA / DAY_YEAR);
+    const dailyBase = 1 - Math.exp(-base.hA / DAY_YEAR);
+    const annualAtAge = 1 - Math.exp(-calc.hA);
+    const annualAtAgeBase = 1 - Math.exp(-base.hA);
+    const toNextBday = 1 - Math.exp(-calc.hA * (1 - frac));
+
+    // life expectancy = ∫ S dτ (piecewise-exact inside each age-year)
+    const expect = m => {
+      let e = 0;
+      for (let x = m.a0; x < MAX_AGE; x++){
+        const Kx = (x === m.a0) ? m.hA : hz(sub.sex, x, (m === base) ? 1 : rf);
+        const lo = Math.max(years, x);
+        const Sx = Math.exp(-m.cum[x]);
+        e += (Kx > 1e-9) ? Sx * (Math.exp(-Kx * (lo - x)) - Math.exp(-Kx)) / Kx : Sx * (x + 1 - lo);
+      }
+      return e;
+    };
+
+    // median: solve Hof(τ) = ln 2
+    const ln2 = Math.log(2);
+    let med = MAX_AGE;
+    if (calc.Hof(years) >= ln2) med = years;
+    else if (calc.Hof(calc.a0 + 1) >= ln2) med = years + ln2 / calc.hA;
+    else {
+      for (let x = calc.a0 + 1; x < MAX_AGE; x++){
+        if (calc.Hof(x + 1) >= ln2){
+          med = x + (ln2 - calc.Hof(x)) / hz(sub.sex, x, rf);
+          break;
+        }
+      }
+    }
+
+    const series = [];
+    for (let k = calc.a0; k <= 105; k++){
+      series.push({
+        age: k,
+        qBase: 1 - Math.exp(-hz(sub.sex, k, 1)),
+        qAdj: 1 - Math.exp(-hz(sub.sex, k, rf))
+      });
+    }
+
+    const bdays = [];
+    {
+      for (let k = calc.a0; k <= Math.min(calc.a0 + 8, MAX_AGE); k++){
+        const reach = (k === calc.a0) ? 1 : calc.S(k);
+        const reachBase = (k === calc.a0) ? 1 : base.S(k);
+        const die = k >= MAX_AGE ? null : 1 - (calc.S(k + 1) / Math.max(reach, 1e-12));
+        const dieBase = k >= MAX_AGE ? null : 1 - (base.S(k + 1) / Math.max(reachBase, 1e-12));
+        bdays.push({ age: k, reach, reachBase, die, dieBase });
+      }
+    }
+
+    const medianDate = new Date(birth.getTime() + med * DAY_YEAR * 86400000);
+
+    const survTo = {}, survToBase = {};
+    [80, 85, 90, 95, 100].forEach(A => { if (A > years) { survTo[A] = calc.S(A); survToBase[A] = base.S(A); } });
+
+    return {
+      age, frac, years, bmi: bmival, bmiBand: bmiBand(bmival), rf, breakdown: bd,
+      daily, dailyOdds: 1 / daily, dailyBase, dailyBaseOdds: 1 / dailyBase,
+      annualAtAge, annualAtAgeBase, toNextBday,
+      nextBirthday: new Date(birth.getFullYear() + age + 1, birth.getMonth(), birth.getDate()),
+      cum1: 1 - calc.S(years + 1), cum5: 1 - calc.S(years + 5), cum10: 1 - calc.S(years + 10),
+      cum1Base: 1 - base.S(years + 1), cum5Base: 1 - base.S(years + 5), cum10Base: 1 - base.S(years + 10),
+      survTo, survToBase,
+      e: expect(calc), eBase: expect(base),
+      med, medianAge: med, medianDate, series, bdays
+    };
+  }
+
+  return { compute, bmiOf, bmiBand, bmiFactor, exactAge, qx, hz, MAX_AGE };
+})();
+//ENGINE-END
+
+// ---------------- FACTOR CATALOG ----------------
+const FACTOR_DEFS = [
+  { id: 'smoking', label: '🚬 Tobacco', opts: [
+      { id: 'never',   label: 'Never smoked',           mult: 1.00, note: '' },
+      { id: 'current', label: 'Current smoker',         mult: 2.50, note: '~2.5–2.8× all-cause, attenuates at very old ages [Thun 2013; Pirie 2013]' },
+      { id: 'lt10',    label: 'Quit < 10 years ago',    mult: 1.60, note: 'decays with quit duration' },
+      { id: 'gte10',   label: 'Quit ≥ 10 years ago',    mult: 1.25, note: 'largely reversible [Pirie 2013]' } ] },
+  { id: 'diet', label: '🍔 Diet', opts: [
+      { id: 'typical',  label: 'Typical American',     mult: 1.00, note: '' },
+      { id: 'fastfood', label: 'Fast-food / UPF heavy', mult: 1.15, note: 'high ultra-processed intake ~+11–18% all-cause [Lane et al., BMJ 2024]' },
+      { id: 'plant',    label: 'Plant-forward',        mult: 0.90, note: 'Mediterranean-style ~−10% [Sofi meta]' } ] },
+  { id: 'activity', label: '🏃 Activity', opts: [
+      { id: 'sedentary', label: 'Sedentary',           mult: 1.25, note: 'inactivity +20–30% all-cause [WHO 2020]' },
+      { id: 'light',     label: 'Light / occasional',  mult: 1.10, note: 'below guideline volumes' },
+      { id: 'moderate',  label: 'Meets guidelines',    mult: 1.00, note: '' },
+      { id: 'strong',    label: 'Athlete-grade',       mult: 0.95, note: '' } ] },
+  { id: 'alcohol', label: '🍷 Alcohol', opts: [
+      { id: 'never',    label: 'Lifelong abstainer',   mult: 1.00, note: '' },
+      { id: 'light',    label: 'Light',                mult: 1.00, note: 'J-curve contested — no credit granted' },
+      { id: 'moderate', label: 'Moderate',             mult: 1.00, note: '' },
+      { id: 'heavy',    label: 'Heavy',                mult: 1.70, note: '≈1.5–2.0× at high intake [Wood/GBD, Lancet 2018]' } ] },
+  { id: 'sleep', label: '😴 Sleep', opts: [
+      { id: 'short', label: 'Consistently < 6 h',      mult: 1.15, note: 'short sleep ~+12–20% [Cappuccio, Sleep 2010]' },
+      { id: 'ok',    label: '6 h or more',             mult: 1.00, note: '' } ] },
+  { id: 'healthcare', label: '🏥 Healthcare', opts: [
+      { id: 'limited',  label: 'Limited access',       mult: 1.30, note: 'uninsured +25–40% [Wilper, AJPH 2009]' },
+      { id: 'typical',  label: 'Typical insured',      mult: 1.00, note: '' },
+      { id: 'elite',    label: 'Best on Earth',        mult: 0.90, note: 'round-the-clock specialist care [inferred]' } ] },
+  { id: 'family', label: '🧬 Parents\' longevity', opts: [
+      { id: 'both85',  label: 'Both parents ≥ 85',      mult: 0.85, note: 'offspring of long-lived parents ~−30% [Terry, JAGS 2008]' },
+      { id: 'one85',   label: 'One parent ≥ 85',        mult: 0.93, note: '' },
+      { id: 'typical', label: 'Typical lifespan',       mult: 1.00, note: '' },
+      { id: 'early',   label: 'Early deaths in family', mult: 1.10, note: '' } ] },
+  { id: 'stress', label: '😱 Work stress', opts: [
+      { id: 'typical', label: 'Everyday stress',        mult: 1.00, note: '' },
+      { id: 'high',    label: 'Maximum stakes',         mult: 1.08, note: 'job strain +CVD, modest all-cause [Kivimäki, Lancet 2012; inferred]' } ] },
+  { id: 'serious', label: '🤒 Illness history', opts: [
+      { id: 'none',  label: 'Nothing notable',          mult: 1.00, note: '' },
+      { id: 'covid', label: 'Hospitalized COVID (oxygen)', mult: 1.10, note: 'residual post-COVID CV risk, decaying [Al-Aly, Nat Med 2022; inferred]' },
+      { id: 'major', label: 'Other major illness',      mult: 1.15, note: '' } ] },
+  { id: 'social', label: '🫂 Social ties', opts: [
+      { id: 'partnered', label: 'Partnered / engaged',  mult: 0.90, note: 'isolation HR 1.26–1.32 [Holt-Lunstad 2015]' },
+      { id: 'moderate',  label: 'Ordinary ties',        mult: 1.00, note: '' },
+      { id: 'isolated',  label: 'Isolated',             mult: 1.30, note: '' } ] },
+];
+const OPT = {};
+FACTOR_DEFS.forEach(fd => fd.opts.forEach(o => { OPT[fd.id + '|' + o.id] = o; o.parent = fd.label; }));
+const optOf = (fid, oid) => OPT[fid + '|' + oid] || { label: fid, mult: 1, note: 'unknown — counts as typical' };
+
+// ---------------- DEFAULT SUBJECT (documented public data, no name attached) ----------------
+const DEFAULT_SUBJECT = {
+  birth: '1946-06-14', sex: 'm', heightFeet: '6', heightInches: '3', weight: 238,
+  factors: {
+    smoking: 'never', diet: 'fastfood', activity: 'light', alcohol: 'never',
+    sleep: 'short', healthcare: 'elite', family: 'both85', stress: 'high',
+    serious: 'covid', social: 'partnered'
+  }
+};
+
+// ---------------- UI ----------------
+const $ = id => document.getElementById(id);
+const fmtP = (p, d) => (p * 100).toFixed(d === undefined ? (p < 0.001 ? 3 : p < 0.01 ? 4 : 1) : d) + '%';
+const fmtOdds = inv => '1 in ' + Math.round(inv).toLocaleString();
+
+function readSubject(){
+  const factors = {};
+  FACTOR_DEFS.forEach(f => factors[f.id] = $('f-' + f.id).value);
+  return {
+    birth: $('birthdate').value || DEFAULT_SUBJECT.birth,
+    sex: $('sex').value,
+    heightFeet: $('heightFeet').value, heightInches: $('heightInches').value,
+    weight: parseFloat($('weight').value) || DEFAULT_SUBJECT.weight,
+    factors
+  };
+}
+function applySubject(sub){
+  $('sex').value = sub.sex || 'm';
+  $('birthdate').value = sub.birth || DEFAULT_SUBJECT.birth;
+  $('heightFeet').value = sub.heightFeet || '6';
+  $('heightInches').value = sub.heightInches === undefined ? '3' : sub.heightInches;
+  $('weight').value = sub.weight || 238;
+  FACTOR_DEFS.forEach(f => $('f-' + f.id).value = (sub.factors && sub.factors[f.id]) || 'typical');
+  update();
+}
+function saveNow(){ try { localStorage.setItem('ddd_subject_v3', JSON.stringify(readSubject())); } catch (e) {} }
+
+function update(){
+  const now = new Date();
+  const sub = readSubject();
+  saveNow();
+  const r = DDD.compute(sub, now, optOf);
+
+  $('today').textContent = '📅 ' + now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  const clear = ['age','bmi','daily-risk','odds-today','annual-risk','next-birthday','cum-bars',
+    'surv-list','life-exp','median-date','median-countdown','days-lived'];
+  if (r.error){
+    clear.forEach(id => $(id).textContent = '');
+    $('age').textContent = '⚠️ Enter a valid birth date in the past.';
+    $('factor-table').querySelector('tbody').innerHTML = '';
+    $('bday-table').querySelector('tbody').innerHTML = '';
+    $('chart').innerHTML = '';
+    return;
+  }
+
+  $('age').innerHTML = `🎉 Age: <span class="num">${r.age}</span> years, ${(r.frac * 12).toFixed(1)} months into year ${r.age + 1} · <span class="num">${sub.sex === 'f' ? 'female' : 'male'}</span>`;
+  $('bmi').innerHTML = `📏 BMI: <span class="num">${r.bmi.toFixed(1)}</span> (${r.bmiBand})`;
+
+  $('daily-risk').innerHTML = `⚠️ Chance of dying TODAY: <span class="num">${fmtP(r.daily)}</span>`;
+  $('odds-today').innerHTML = `🎰 Coin-flip odds: <span class="num">${fmtOdds(r.dailyOdds)}</span> · average American ${r.age}-year-old ${sub.sex === 'f' ? 'woman' : 'man'}: <span class="num">${fmtOdds(r.dailyBaseOdds)}</span>`;
+  $('annual-risk').innerHTML = `📈 Annual mortality risk at age ${r.age}: <span class="num">${fmtP(r.annualAtAge, 2)}</span>` +
+    `<span class="${r.annualAtAge > r.annualAtAgeBase * 1.02 ? 'delta-bad' : r.annualAtAge < r.annualAtAgeBase * 0.98 ? 'delta-good' : ''}"> (${r.annualAtAge >= r.annualAtAgeBase ? '+' : '−'}${Math.abs(100 * (r.annualAtAge / r.annualAtAgeBase - 1)).toFixed(0)}% vs average, ×${r.rf.toFixed(2)})</span>`;
+  $('next-birthday').innerHTML = `🎂 Risk before next birthday (in ${Math.ceil((r.nextBirthday - now) / 86400000)} days): <span class="num">${fmtP(r.toNextBday)}</span>`;
+
+  $('cum-bars').innerHTML = [['this year', r.cum1, r.cum1Base], ['5 years', r.cum5, r.cum5Base], ['10 years', r.cum10, r.cum10Base]]
+    .map(([l, v, b]) => `<div class="data" style="margin:0.3em 0">${l}: <span class="num">${fmtP(v, 1)}</span> <span class="note">(average American: ${fmtP(b, 1)})</span>` +
+      `<div class="bar"><div style="width:${Math.min(100, v * 100).toFixed(1)}%"></div></div></div>`).join('');
+
+  const sKeys = [80, 85, 90, 95, 100].filter(A => A > r.age);
+  $('surv-list').innerHTML = 'Odds of reaching age… ' + sKeys.map(A => `${A}: <span class="num">${fmtP(r.survTo[A], 1)}</span>`).join(' · ');
+
+  $('life-exp').innerHTML = `⏳ Remaining life expectancy: <span class="num">${r.e.toFixed(1)} yr</span> <span class="note">(average American same age: ${r.eBase.toFixed(1)} yr) · projected total lifespan ≈ ${(r.years + r.e).toFixed(1)} years</span>`;
+
+  $('median-date').textContent = r.medianDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const dLeft = Math.round((r.medianDate - now) / 86400000);
+  $('median-countdown').innerHTML = `⏱️ ≈ <span class="num">${dLeft.toLocaleString()}</span> more sunrises until the coin lands tails-up forever (median age ${r.medianAge.toFixed(1)})`;
+  $('days-lived').textContent = '🌅 Days survived so far: ' + Math.floor((now - new Date(sub.birth + 'T00:00:00')) / 86400000).toLocaleString();
+
+  $('factor-table').querySelector('tbody').innerHTML =
+    r.breakdown.map(bd => `<tr><td>${bd.label}</td><td><span class="mult">× ${bd.mult.toFixed(2)}</span></td><td><span class="cite">${bd.note || '—'}</span></td></tr>`).join('') +
+    `<tr><td><strong>TOTAL</strong></td><td><span class="mult">× ${r.rf.toFixed(2)}</span></td><td><span class="cite">clamped to ×0.5–×3.2</span></td></tr>`;
+
+  $('bday-table').querySelector('tbody').innerHTML = r.bdays.map(b =>
+    `<tr><td>${b.age}</td><td>${b.age === r.age ? '— (current)' : fmtP(b.reach, 1)}</td><td>${b.die === null ? '—' : fmtP(b.die, 2)} <span class="note">(${b.dieBase === null ? '—' : 'avg ' + fmtP(b.dieBase, 2)})</span></td></tr>`).join('');
+
+  drawChart(r);
+}
+
+function drawChart(r){
+  const svg = $('chart');
+  const W = 680, H = 250, pad = { l: 48, r: 14, t: 22, b: 26 };
+  const a0 = Math.floor(r.age), a1 = Math.max(105, a0 + 2);
+  const X = a => pad.l + (a - a0) / (a1 - a0) * (W - pad.l - pad.r);
+  const Q = q => Math.sqrt(Math.max(0, Math.min(q, 1)));
+  const Y = q => H - pad.b - Q(q) * (H - pad.t - pad.b);
+  let out = '';
+  [[0.01, '1%'], [0.02, '2%'], [0.05, '5%'], [0.10, '10%'], [0.25, '25%']].forEach(([q, lb]) => {
+    out += `<line x1="${pad.l}" y1="${Y(q)}" x2="${W - pad.r}" y2="${Y(q)}" stroke="#003300" stroke-width="1" />` +
+           `<text x="${pad.l - 6}" y="${Y(q) + 3}" text-anchor="end">${lb}</text>`;
+  });
+  [a0, a0 + Math.round((a1 - a0) / 4), Math.round((a0 + a1) / 2), a0 + Math.round(3 * (a1 - a0) / 4), a1].forEach(a => {
+    out += `<text x="${X(a)}" y="${H - pad.b + 14}" text-anchor="middle">${Math.round(a)}</text>`;
+  });
+  const line = (key, color) =>
+    `<polyline points="${r.series.map(s => X(s.age).toFixed(1) + ',' + Y(s[key]).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="2" />`;
+  out += line('qBase', '#5a7a5a') + line('qAdj', '#FF00FF');
+  out += `<line x1="${X(r.age).toFixed(1)}" y1="${pad.t - 8}" x2="${X(r.age).toFixed(1)}" y2="${H - pad.b}" stroke="#FFFF00" stroke-dasharray="4,3" />` +
+         `<text x="${X(r.age).toFixed(1)}" y="${pad.t - 10}" text-anchor="middle" fill="#FFFF00">now ${r.age}</text>`;
+  if (r.medianAge > a1 - 0.01){ /* median beyond chart */ }
+  else {
+    out += `<line x1="${X(r.medianAge).toFixed(1)}" y1="${pad.t - 8}" x2="${X(r.medianAge).toFixed(1)}" y2="${H - pad.b}" stroke="#FF00FF" stroke-dasharray="2,4" />` +
+           `<text x="${X(r.medianAge).toFixed(1)}" y="${pad.t - 10}" text-anchor="middle" fill="#FF00FF">50% ${r.medianAge.toFixed(1)}</text>`;
+  }
+  svg.innerHTML = out;
+}
+
+// build selects & wire
+FACTOR_DEFS.forEach(fd => $('f-' + fd.id).innerHTML = fd.opts.map(o => `<option value="${o.id}">${o.label}</option>`).join(''));
+['sex','birthdate','heightFeet','heightInches','weight'].concat(FACTOR_DEFS.map(f => 'f-' + f.id))
+  .forEach(id => $(id).addEventListener('change', () => { saveNow(); update(); }));
+
+$('presetDefault').addEventListener('click', () => applySubject(JSON.parse(JSON.stringify(DEFAULT_SUBJECT))));
+$('presetNeutral').addEventListener('click', () => {
+  const n = JSON.parse(JSON.stringify(DEFAULT_SUBJECT));
+  FACTOR_DEFS.forEach(f => n.factors[f.id] = 'typical');
+  n.factors.smoking = 'never'; n.factors.alcohol = 'never';
+  applySubject(n);
+});
+$('copyLink').addEventListener('click', () => {
+  const u = new URL(location.href);
+  let b64 = btoa(unescape(encodeURIComponent(JSON.stringify(readSubject())))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  u.search = '?s=' + b64;
+  history.replaceState(null, '', u);
+  alert('Shareable subject URL is now in the address bar — copy it from there (browser API blocks clipboard writes here).');
+});
+
+(function boot(){
+  const p = new URLSearchParams(location.search);
+  let subj = null;
+  try {
+    if (p.get('s')) subj = JSON.parse(decodeURIComponent(escape(atob(p.get('s').replace(/-/g, '+').replace(/_/g, '/')))));
+  } catch (e) {}
+  if (!subj){ try { subj = JSON.parse(localStorage.getItem('ddd_subject_v3')); } catch (e) {} }
+  if (!subj || typeof subj !== 'object') subj = JSON.parse(JSON.stringify(DEFAULT_SUBJECT));
+  applySubject(subj);
+  setInterval(update, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "daily-death-data",
+  "version": "2.0.0",
+  "description": "Actuarial death clock powered by the SSA 2023 life table and cited epidemiology. Unnamed subject included.",
+  "private": true,
+  "scripts": {
+    "test": "node test/engine.test.js && node test/ui.smoke.js"
+  }
+}
